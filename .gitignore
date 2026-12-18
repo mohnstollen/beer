@@ -3,3 +3,6 @@ node_modules/
 *.log
 www/
 dist/
+
+# Release-Schlüssel nie committen
+*.jks

@@ -18,8 +18,8 @@ android {
         }
     }
     signingConfigs {
-        // Fester Debug-Schlüssel (im Repo, Standard-Passwort „android“), damit Updates aus der CI
-        // über die installierte App installiert werden können, ohne Daten zu verlieren
+        // Fester Debug-Schlüssel (im Repo, Standard-Passwort „android“) nur für Test-Builds von
+        // Branches. Veröffentlicht wird ausschließlich mit dem geheimen Release-Schlüssel.
         debug {
             storeFile file('../debug.keystore')
             storePassword 'android'

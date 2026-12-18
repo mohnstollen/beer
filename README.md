@@ -36,10 +36,38 @@ Entwurf und Begründung stehen in [docs/ANDROID.md](docs/ANDROID.md).
 - **Bauen:** Der Workflow `.github/workflows/android.yml` baut bei jedem Push. Auf dem Standard-Branch aktualisiert er das
   Release `android-latest`. Lokal geht es mit `npm install`, `node scripts/build-web.mjs`, `npx cap sync android` und dann
   `android/` in Android Studio öffnen.
-- **Signatur:** Standardmäßig wird mit dem festen Debug-Schlüssel `android/debug.keystore` signiert (Standard-Passwort,
-  nur für die private Nutzung gedacht). Für einen geheimen Release-Schlüssel die Secrets `ANDROID_KEYSTORE_BASE64`,
-  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` und `ANDROID_KEY_PASSWORD` anlegen. Achtung: Beim Wechsel des
-  Schlüssels muss die App einmal neu installiert werden. Vorher synchronisieren oder exportieren.
+- **Signatur:** Veröffentlicht wird nur mit dem geheimen Release-Schlüssel aus den Secrets; ohne ihn bricht der
+  Build auf dem Standard-Branch ab. Test-Builds anderer Branches nutzen den festen Debug-Schlüssel
+  `android/debug.keystore` (öffentlich, Standard-Passwort). Einmalig einrichten, etwa 10 Minuten.
+  Voraussetzungen: Java (für `keytool`) und die GitHub-CLI `gh`, angemeldet mit `gh auth login`.
+  1. Schlüssel erzeugen. `keytool` fragt nach einem Passwort und nach Name/Ort. Name und Ort sind egal, das
+     Passwort musst du dir merken.
+     ```bash
+     keytool -genkeypair -v -keystore beer.jks -alias beer -keyalg RSA -keysize 4096 -validity 20000
+     ```
+  2. Schlüssel als Secret hinterlegen, unter Linux:
+     ```bash
+     base64 -w0 beer.jks | gh secret set ANDROID_KEYSTORE_BASE64 --repo mohnstollen/beer
+     ```
+     Auf dem Mac stattdessen:
+     ```bash
+     base64 -i beer.jks | gh secret set ANDROID_KEYSTORE_BASE64 --repo mohnstollen/beer
+     ```
+  3. Passwort und Alias hinterlegen. Die ersten beiden Befehle fragen jeweils nach dem Passwort aus Schritt 1,
+     beide Male dasselbe:
+     ```bash
+     gh secret set ANDROID_KEYSTORE_PASSWORD --repo mohnstollen/beer
+     ```
+     ```bash
+     gh secret set ANDROID_KEY_PASSWORD --repo mohnstollen/beer
+     ```
+     ```bash
+     gh secret set ANDROID_KEY_ALIAS --repo mohnstollen/beer --body beer
+     ```
+
+  `beer.jks` und das Passwort gut aufheben (Passwortmanager und Backup), ohne sie lässt sich die App nie wieder
+  aktualisieren. Die Datei nicht ins Repo committen. Beim Wechsel vom Debug- auf den Release-Schlüssel muss die App
+  einmal deinstalliert werden: vorher synchronisieren oder exportieren.
 
 ## Veröffentlichen (GitHub Pages)
 
